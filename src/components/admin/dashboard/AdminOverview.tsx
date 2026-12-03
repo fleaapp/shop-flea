@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import { Bell, Check, RefreshCw, Volume2, VolumeX } from 'lucide-react';
 import { Capacitor } from '@capacitor/core';
@@ -14,6 +16,14 @@ import type { AdminBadges } from '@/hooks/admin/useAdminBadges';
 
 export default function AdminOverview({ badges }: { badges: AdminBadges }) {
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const openActivity = async (id: string, path: string) => {
+    await supabase.from('notifications').update({ is_read: true }).eq('id',id);
+    void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    void queryClient.invalidateQueries({ queryKey: ['nav-badges'] });
+    void queryClient.invalidateQueries({ queryKey: ['admin-overview'] });
+    navigate(path);
+  };
   const { data, isLoading, isError, refetch } = useAdminOverview();
   const { triggerSubscribe } = usePushNotifications();
   const [permission,setPermission] = useState(false);
@@ -71,7 +81,7 @@ export default function AdminOverview({ badges }: { badges: AdminBadges }) {
     </section>
     <section aria-label="Recent activity"><div className="mb-2 flex justify-between items-center"><h2 className="text-lg font-bold">Latest activity</h2><span className="text-xs text-muted-foreground">{data?.activeListings ?? '–'} active listings</span></div>
       {isLoading ? <p role="status" className="py-4 text-sm text-muted-foreground">Loading activity…</p> : !isError && !data?.activity.length ? <p className="py-4 text-sm text-muted-foreground">No new activity yet.</p> : null}
-      {(expanded ? data?.activity : data?.activity.slice(0,5))?.map(a => <Button key={a.id} variant="ghost" className="h-auto w-full justify-start rounded-none border-b border-border px-0 py-3 text-left whitespace-normal" onClick={() => navigate(a.path)}><span className="mr-3 text-xl" aria-hidden="true">{({ signup:'👋',contact:'📥',support:'💬',dispute:'⚠️' } as Record<string,string>)[a.kind]}</span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{a.title}</span><span className="block break-words text-xs text-muted-foreground">{a.message}</span></span><time className="ml-2 shrink-0 text-[10px] text-muted-foreground" dateTime={a.created_at}>{new Date(a.created_at).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</time></Button>)}
+      {(expanded ? data?.activity : data?.activity.slice(0,5))?.map(a => <Button key={a.id} variant="ghost" className="h-auto w-full justify-start rounded-none border-b border-border px-0 py-3 text-left whitespace-normal" onClick={() => void openActivity(a.id,a.path)}><span className="mr-3 text-xl" aria-hidden="true">{({ signup:'👋',contact:'📥',support:'💬',dispute:'⚠️' } as Record<string,string>)[a.kind]}</span><span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{a.title}</span><span className="block break-words text-xs text-muted-foreground">{a.message}</span></span><time className="ml-2 shrink-0 text-[10px] text-muted-foreground" dateTime={a.created_at}>{new Date(a.created_at).toLocaleDateString('en-AU',{day:'numeric',month:'short'})}</time></Button>)}
       {data && data.activity.length > 5 && <Button variant="ghost" className="w-full" onClick={() => setExpanded(!expanded)}>{expanded ? 'Show less' : 'View more activity'}</Button>}
     </section>
   </>;
