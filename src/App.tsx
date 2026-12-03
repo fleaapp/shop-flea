@@ -104,6 +104,7 @@ const AdminRefunds = lazy(loadAdminRefunds);
 const AdminPayoutReviews = lazy(loadAdminPayoutReviews);
 const AdminApprovals = lazy(loadAdminApprovals);
 const AuthenticatedProviders = lazy(loadAuthenticatedProviders);
+import AdminHome from "@/components/admin/AdminHome";
 import AdminRoute from "@/components/admin/AdminRoute";
 
 const queryClient = new QueryClient({
@@ -262,7 +263,7 @@ const AppContent = () => {
 
   const routes = (
     <Routes>
-          <Route path="/" element={<ProtectedRoute mode="guest-or-auth"><Index /></ProtectedRoute>} />
+          <Route path="/" element={<ProtectedRoute mode="guest-or-auth"><AdminHome><Index /></AdminHome></ProtectedRoute>} />
           <Route path="/about" element={<Navigate to="/" replace />} />
           <Route path="/install" element={<Install />} />
           <Route path="/auth" element={<Auth />} />

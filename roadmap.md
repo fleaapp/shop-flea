@@ -19,3 +19,8 @@
 - [x] Distinguish initial loading from empty screens and add retry states; signed-in Wishlist, Alerts, seller and listing retry flows verified.
 - [x] Pass 15 focused tests, check payment/tracking/thumbnail functions, deploy five updated functions, and verify live privacy/forged-token/shipping denial checks. Email functions deployed and denied forged callers; full local email typecheck unavailable because the managed email package is absent locally.
 - [ ] Verify real checkout, return refunds, payout eligibility and iPhone behavior end-to-end. Blocker: no safe payment/carrier test transaction or iPhone in this sandbox; no real money was moved for testing.
+# Mobile admin
+- [ ] Grant the existing @admin account a protected admin role and remove client identity shortcuts.
+- [ ] Simplify mobile admin with summary, activity, app toggle, and notification activation.
+- [ ] Deliver signup, contact, support and dispute alerts with outside-app push and signup email backup.
+- [ ] Verify authenticated mobile/desktop flows and alert permissions; report physical-device limitations.

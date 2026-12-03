@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Capacitor } from '@capacitor/core';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
@@ -39,6 +40,7 @@ const ALERT_TITLES: Record<string, string> = {
 
 const RealtimeAlerts = () => {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const subscribedRef = useRef(false);
   const toastedIdsRef = useRef<Map<string, number>>(new Map());
@@ -93,11 +95,13 @@ const RealtimeAlerts = () => {
             toast(title, {
               description,
               duration: 3500,
+              ...(notification.type.startsWith('admin_') ? { action: { label: 'View', onClick: () => navigate(({ admin_signup: '/admin/users', admin_contact: '/admin?section=contact', admin_support: '/admin?section=support', admin_dispute: '/admin/refunds' } as Record<string,string>)[notification.type] || '/admin') } } : {}),
             });
           }
 
           // Refresh notifications query
           queryClient.invalidateQueries({ queryKey: ['notifications'] });
+          if (notification.type.startsWith('admin_')) queryClient.invalidateQueries({ queryKey: ['admin-overview'] });
         },
 
       )
@@ -107,7 +111,7 @@ const RealtimeAlerts = () => {
       subscribedRef.current = false;
       supabase.removeChannel(channel);
     };
-  }, [user?.id, queryClient]);
+  }, [user?.id, queryClient, navigate]);
 
   return null;
 };

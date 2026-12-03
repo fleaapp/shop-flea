@@ -88,12 +88,12 @@ const BottomNav = ({ adminSettingsBadge }: BottomNavProps = {}) => {
   );
 
   const navItems: NavItem[] = useMemo(() => [
-    { icon: <span className="text-lg">⚙️</span>, label: 'Settings', path: '/settings', badge: settingsBadge },
+    { icon: <span className="text-lg">{isAdmin ? '🛡️' : '⚙️'}</span>, label: isAdmin ? 'Admin' : 'Settings', path: isAdmin ? '/admin' : '/settings', badge: settingsBadge },
     { icon: profileIcon, label: 'Profile', path: '/profile', badge: salesBadge },
     { icon: <span className="text-lg">🏠</span>, label: 'Home', path: '/' },
     { icon: <span className="text-lg">🛒</span>, label: 'Cart', path: '/cart', badge: ordersBadge },
     { icon: <span className="text-lg">🔔</span>, label: 'Alerts', path: '/notifications', badge: alertsBadge },
-  ], [profile?.avatar_url, profileIcon, ordersBadge, alertsBadge, salesBadge, settingsBadge]);
+  ], [profile?.avatar_url, profileIcon, ordersBadge, alertsBadge, salesBadge, settingsBadge, isAdmin]);
 
   const getOnboardingId = (path: string) => {
     switch (path) {

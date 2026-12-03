@@ -9,6 +9,7 @@ import { template as sellerItemSold } from './seller-item-sold.tsx'
 import { template as sellerShippingReminder } from './seller-shipping-reminder.tsx'
 import { template as sellerRefundIssued } from './seller-refund-issued.tsx'
 import { template as sellerPayoutAvailable } from './seller-payout-available.tsx'
+import { template as adminSignup } from './admin-signup.tsx'
 import { template as welcome } from './welcome.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
@@ -22,4 +23,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'seller-refund-issued': sellerRefundIssued,
   'seller-payout-available': sellerPayoutAvailable,
   'welcome': welcome,
+  'admin-signup': adminSignup,
 }

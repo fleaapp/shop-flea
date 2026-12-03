@@ -204,6 +204,7 @@ serve(async (req) => {
       icon: "/pwa-icon-192.png",
       badge: "/pwa-icon-192.png",
       data: {
+        path: typeof notification.path === "string" && notification.path.startsWith("/admin") ? notification.path : undefined,
         type: notification.type,
         related_listing_id: notification.related_listing_id,
         related_order_id: notification.related_order_id,
@@ -293,6 +294,7 @@ serve(async (req) => {
           sound: "default",
           ...(count >= 0 ? { badge: count } : {}),
         },
+        path: typeof notification.path === "string" && notification.path.startsWith("/admin") ? notification.path : undefined,
         type: notification.type,
         related_listing_id: notification.related_listing_id,
         related_order_id: notification.related_order_id,
@@ -363,6 +365,7 @@ serve(async (req) => {
         token: deviceToken,
         notification: { title, body },
         data: {
+          path: typeof notification.path === "string" && notification.path.startsWith("/admin") ? notification.path : "",
           type: String(notification.type ?? ""),
           related_listing_id: String(notification.related_listing_id ?? ""),
           related_order_id: String(notification.related_order_id ?? ""),

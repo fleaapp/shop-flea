@@ -14,6 +14,64 @@ export type Database = {
   }
   public: {
     Tables: {
+      admin_activity: {
+        Row: {
+          attempts: number
+          completed_at: string | null
+          created_at: string
+          email_sent_at: string | null
+          event_key: string
+          id: string
+          kind: string
+          last_error: string | null
+          lease_id: string | null
+          lease_until: string | null
+          message: string
+          path: string
+          push_sent_at: string | null
+          source_id: string
+          title: string
+          wake_token: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          completed_at?: string | null
+          created_at?: string
+          email_sent_at?: string | null
+          event_key: string
+          id?: string
+          kind: string
+          last_error?: string | null
+          lease_id?: string | null
+          lease_until?: string | null
+          message: string
+          path: string
+          push_sent_at?: string | null
+          source_id: string
+          title: string
+          wake_token?: string
+        }
+        Update: {
+          attempts?: number
+          completed_at?: string | null
+          created_at?: string
+          email_sent_at?: string | null
+          event_key?: string
+          id?: string
+          kind?: string
+          last_error?: string | null
+          lease_id?: string | null
+          lease_until?: string | null
+          message?: string
+          path?: string
+          push_sent_at?: string | null
+          source_id?: string
+          title?: string
+          wake_token?: string
+        }
+        Relationships: []
+      }
       admin_last_seen: {
         Row: {
           created_at: string
@@ -2474,6 +2532,33 @@ export type Database = {
         Args: { _key: string; _max: number; _window_seconds: number }
         Returns: boolean
       }
+      claim_admin_alert: {
+        Args: { p_event: string; p_lease: string; p_token: string }
+        Returns: {
+          attempts: number
+          completed_at: string | null
+          created_at: string
+          email_sent_at: string | null
+          event_key: string
+          id: string
+          kind: string
+          last_error: string | null
+          lease_id: string | null
+          lease_until: string | null
+          message: string
+          path: string
+          push_sent_at: string | null
+          source_id: string
+          title: string
+          wake_token: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "admin_activity"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       claim_checkout: {
         Args: { p_action: string; p_reference: string }
         Returns: boolean
@@ -2599,6 +2684,10 @@ export type Database = {
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
+      }
+      dispatch_admin_alerts: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
       email_queue_dispatch: {
         Args: Record<PropertyKey, never>

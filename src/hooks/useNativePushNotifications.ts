@@ -351,7 +351,7 @@ export function useNativePushNotifications() {
             if (data.related_order_id) params.set('order', String(data.related_order_id));
             if (data.related_listing_id) params.set('listing', String(data.related_listing_id));
             if (data.related_thread_id) params.set('thread', String(data.related_thread_id));
-            const url = params.toString() ? `/notifications?${params.toString()}` : '/notifications';
+            const url = typeof data.path === 'string' && data.path.startsWith('/admin') ? data.path : params.toString() ? `/notifications?${params.toString()}` : '/notifications';
             window.dispatchEvent(new CustomEvent('flea-open-notification', { detail: url }));
           } catch (err) {
             console.warn('[NativePush] Failed to route tapped notification:', err);

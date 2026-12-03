@@ -1,3 +1,4 @@
+import { onAppResume } from '@/lib/appResume';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { callAdminData } from './useAdminData';
@@ -146,14 +147,14 @@ export function useAdminBadges(options: { enabled?: boolean } = {}) {
       ch.subscribe();
       return ch;
     });
-    const onFocus = () => refresh();
+    const stopResume = onAppResume(refresh);
     const onSeen = () => refresh();
-    window.addEventListener('focus', onFocus);
+
     window.addEventListener('admin-last-seen-updated', onSeen);
     return () => {
       if (debounceRef.current) clearTimeout(debounceRef.current);
       channels.forEach((c) => supabase.removeChannel(c));
-      window.removeEventListener('focus', onFocus);
+      stopResume();
       window.removeEventListener('admin-last-seen-updated', onSeen);
     };
   }, [enabled, refresh, runRefresh]);

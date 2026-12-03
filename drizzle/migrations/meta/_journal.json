@@ -78,6 +78,13 @@
       "when": 1794191997503,
       "tag": "0010_restore_legacy_seller_profile_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796289879348,
+      "tag": "0011_admin_activity_outbox",
+      "breakpoints": true
     }
   ]
 }
