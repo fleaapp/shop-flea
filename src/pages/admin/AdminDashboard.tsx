@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { markAdminTabSeen } from '@/lib/adminLastSeen';
 
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ShoppingBag, Settings, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 import { useAdminChatThreads } from '@/hooks/admin/useAdminChatThreads';
@@ -23,6 +23,8 @@ import { BannedUsersList } from '@/components/admin/dashboard/BannedUsersList';
 import { SuggestionsList } from '@/components/admin/dashboard/SuggestionsList';
 import { WaitlistList } from '@/components/admin/dashboard/WaitlistList';
 import { ContactSubmissionsList } from '@/components/admin/dashboard/ContactSubmissionsList';
+import { useAuth } from '@/context/AuthContext';
+import AdminOverview from '@/components/admin/dashboard/AdminOverview';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 type Section =
@@ -39,14 +41,16 @@ type MenuItem = {
 
 export default function AdminDashboard() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [params, setParams] = useSearchParams();
   const section = params.get('section') as Section | null;
   const { badges } = useAdminBadges();
 
   const groups: { title: string; items: MenuItem[] }[] = [
     {
-      title: 'Moderation',
+      title: 'Inbox & review',
       items: [
+        { key: 'contact', icon: '📥', label: 'Contacts', section: 'contact', badge: badges.contact },
         { key: 'support', icon: '💬', label: 'Support chats', section: 'support', badge: badges.support },
         { key: 'reports', icon: '🚩', label: 'Reports', section: 'reports', badge: badges.reports },
         { key: 'bans', icon: '⛔️', label: 'Banned users', section: 'bans', badge: badges.bans },
@@ -57,19 +61,13 @@ export default function AdminDashboard() {
     {
       title: 'Marketplace',
       items: [
-        { key: 'listings', icon: '✈️', label: 'Listings management', route: '/admin/listings', badge: badges.listings },
-        { key: 'brands', icon: '🏷️', label: 'Brand management', route: '/admin/brands', badge: badges.brands },
-        { key: 'transactions', icon: '💳', label: 'Transaction dashboard', route: '/admin/transactions', badge: badges.transactions },
-        { key: 'payout-reviews', icon: '🔎', label: 'Payout review', route: '/admin/payout-reviews' },
-      ],
-    },
-    {
-      title: 'Community',
-      items: [
-        { key: 'users', icon: '👥', label: 'User management', route: '/admin/users', badge: badges.users },
+        { key: 'users', icon: '👥', label: 'Users', route: '/admin/users', badge: badges.users },
         { key: 'suggestions', icon: '📮', label: 'User suggestions', section: 'suggestions', badge: badges.suggestions },
-        { key: 'waitlist', icon: '📬', label: 'Sign ups', section: 'waitlist', badge: badges.waitlist },
-        { key: 'contact', icon: '📥', label: 'Contact submissions', section: 'contact', badge: badges.contact },
+        { key: 'waitlist', icon: '📬', label: 'Waitlist', section: 'waitlist', badge: badges.waitlist },
+        { key: 'listings', icon: '✈️', label: 'Listings', route: '/admin/listings', badge: badges.listings },
+        { key: 'brands', icon: '🏷️', label: 'Brands', route: '/admin/brands', badge: badges.brands },
+        { key: 'transactions', icon: '💳', label: 'Transactions', route: '/admin/transactions', badge: badges.transactions },
+        { key: 'payout-reviews', icon: '🔎', label: 'Payout review', route: '/admin/payout-reviews' },
       ],
     },
     {
@@ -84,43 +82,21 @@ export default function AdminDashboard() {
   if (section) return <SectionView section={section} onBack={() => setParams({})} />;
 
   return (
-    <div className="admin-scope native-safe-top fixed inset-0 flex flex-col bg-background overflow-hidden"><div className="flex-1 overflow-y-auto pb-24">
-      <header className="sticky top-0 z-40 flex items-center gap-2 bg-background px-4 py-4">
-        <Button variant="ghost" size="icon" aria-label="Back to settings" onClick={() => navigate('/settings')}><ChevronLeft className="h-4 w-4" /></Button>
-        <h1 className="flex-1 text-center text-xl font-bold">🛡️ Admin</h1>
-        <div className="w-8" />
+    <div className="admin-scope admin-dashboard native-safe-top fixed inset-0 flex flex-col bg-background overflow-hidden">
+      <header className="shrink-0 flex items-center justify-between border-b border-border bg-background px-4 py-3">
+        <h1 className="text-xl font-bold">Flea <span className="text-muted-foreground font-medium">admin</span></h1>
+        <div className="flex items-center gap-1"><Button variant="ghost" size="icon" aria-label="Settings" onClick={() => navigate('/settings')}><Settings className="h-4 w-4" /></Button><Button variant="outline" size="sm" onClick={() => { try { sessionStorage.setItem(`flea-admin-mode-${user?.id}`, 'shop'); } catch {} navigate('/'); }}><ShoppingBag className="mr-2 h-4 w-4" />Shop Flea</Button></div>
       </header>
-
-      <div className="px-4 space-y-6">
-        {groups.map((group) => (
-          <div key={group.title}>
-            <h2 className="mb-3 text-sm font-medium uppercase tracking-wide text-muted-foreground">{group.title}</h2>
-            <div className="space-y-2">
-              {group.items.map((item) => (
-                <button
-                  key={item.key}
-                  onClick={() => item.route ? navigate(item.route) : setParams({ section: item.section! })}
-                  className="flex w-full items-center justify-between rounded-2xl bg-card p-4 pl-6 card-shadow"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className="text-base">{item.icon}</span>
-                    <span className="text-base font-medium text-foreground">{item.label}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {!!item.badge && item.badge > 0 && (
-                      <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[10px] font-bold text-destructive-foreground">
-                        {item.badge > 99 ? '99+' : item.badge}
-                      </span>
-                    )}
-                    <ChevronRight className="h-5 w-5 text-muted-foreground" />
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
+      <main className="flex-1 overflow-y-auto"><div className="mx-auto max-w-3xl px-4 pt-3 pb-12 space-y-6">
+        <AdminOverview badges={badges} />
+        {groups.map((group) => <section key={group.title}>
+          <h2 className="mb-2 text-sm font-semibold text-muted-foreground">{group.title}</h2>
+          <div className="grid grid-cols-2 gap-x-4">{group.items.map(item => <Button key={item.key} variant="ghost" onClick={() => { if (item.route) navigate(item.route); else if (item.section) setParams({ section: item.section }); }} className="h-auto min-h-12 justify-start rounded-none border-b border-border px-0 py-3 whitespace-normal text-left">
+            <span aria-hidden="true" className="mr-2 shrink-0">{item.icon}</span><span className="flex-1 text-xs font-medium">{item.label}</span>
+            {!!item.badge && <span className="ml-1 rounded-full bg-destructive text-destructive-foreground px-1.5 text-[10px] font-bold">{item.badge > 99 ? '99+' : item.badge}</span>}<ChevronRight className="ml-1 h-3 w-3 shrink-0 text-muted-foreground" />
+          </Button>)}</div>
+        </section>)}
+      </div></main>
     </div>
   );
 }
@@ -158,7 +134,7 @@ function SectionView({ section, onBack }: { section: Section; onBack: () => void
     reports: '🚩 Reports',
     bans: '⛔️ Banned users',
     suggestions: '📮 Suggestions',
-    waitlist: '📬 Sign ups',
+    waitlist: '📬 Waitlist',
     contact: '📥 Contact submissions',
   };
 

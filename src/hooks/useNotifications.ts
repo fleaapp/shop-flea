@@ -472,6 +472,10 @@ export const getNotificationMessage = (type: string, username?: string, listingT
 
 export const getNotificationEmoji = (type: string): string => {
   switch (type) {
+    case 'admin_signup': return '👋';
+    case 'admin_contact': return '📥';
+    case 'admin_support': return '💬';
+    case 'admin_dispute': return '⚠️';
     case 'price_drop_cart':
     case 'price_drop_wishlist':
       return '💰';

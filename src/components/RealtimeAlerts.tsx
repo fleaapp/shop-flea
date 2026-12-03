@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { adminNotificationPath, playAdminChime } from '@/lib/adminNotifications';
 import { Capacitor } from '@capacitor/core';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
@@ -51,7 +52,7 @@ const RealtimeAlerts = () => {
     subscribedRef.current = true;
 
     const channel = supabase
-      .channel(`notifications-${user.id}`)
+      .channel(`notifications-${user.id}-${Math.random().toString(36).slice(2)}`)
       .on(
         'postgres_changes',
         {
@@ -87,7 +88,9 @@ const RealtimeAlerts = () => {
           const isNativeIOS =
             Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'ios';
 
-          if (!isNativeIOS) {
+          const adminPath = adminNotificationPath(notification.type);
+          if (adminPath && !isNativeIOS) playAdminChime();
+          if (!isNativeIOS || adminPath) {
             const emoji = getNotificationEmoji(notification.type);
             const title = ALERT_TITLES[notification.type] || `${emoji} ${notification.title}`;
             const description = notification.message?.slice(0, 80) || undefined;
@@ -95,7 +98,7 @@ const RealtimeAlerts = () => {
             toast(title, {
               description,
               duration: 3500,
-              ...(notification.type.startsWith('admin_') ? { action: { label: 'View', onClick: () => navigate(({ admin_signup: '/admin/users', admin_contact: '/admin?section=contact', admin_support: '/admin?section=support', admin_dispute: '/admin/refunds' } as Record<string,string>)[notification.type] || '/admin') } } : {}),
+              ...(adminPath ? { action: { label: 'View', onClick: () => navigate(adminPath) } } : {}),
             });
           }
 

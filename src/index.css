@@ -241,7 +241,7 @@
   --unread: 217 91% 60%;
 }
 
-/* Scoped admin theme: switch to slate/blue support-hub palette */
+/* Scoped admin theme. */
 .admin-scope {
   --background: 210 20% 98%;
   --foreground: 222 47% 11%;
@@ -267,6 +267,27 @@
   color: hsl(var(--foreground));
 }
 
+
+
+/* Dashboard keeps Flea's lime and charcoal identity; support tools retain their existing theme. */
+.admin-scope.admin-dashboard {
+  --background: 0 0% 98%;
+  --foreground: var(--charcoal);
+  --primary: var(--tint);
+  --primary-foreground: var(--charcoal);
+  --muted-foreground: var(--charcoal-light);
+  --border: 0 0% 88%;
+  --ring: var(--tint);
+}
+.dark .admin-scope.admin-dashboard {
+  --background: 220 15% 12%;
+  --foreground: 0 0% 95%;
+  --muted-foreground: 0 0% 70%;
+  --border: 220 10% 28%;
+  --card: 220 15% 18%;
+  --accent: 220 15% 22%;
+  --accent-foreground: 0 0% 95%;
+}
 
 /* Keep drawers stable when the keyboard opens so fixed footers don't jump */
 [vaul-drawer] > [vaul-drawer-content] {

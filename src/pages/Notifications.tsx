@@ -1,3 +1,4 @@
+import { adminNotificationPath } from '@/lib/adminNotifications';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import BottomNav from '@/components/BottomNav';
@@ -180,6 +181,9 @@ const Notifications = () => {
     }
 
     
+    const adminPath = adminNotificationPath(notification.type);
+    if (adminPath) { navigate(adminPath); return; }
+
     // Shipping reminders → navigate to sales page
     if (notification.type === 'shipping_reminder_3d' || notification.type === 'shipping_reminder_6d') {
       if (notification.related_listing_id) {
