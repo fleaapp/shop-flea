@@ -20,6 +20,8 @@
 - [x] Pass 15 focused tests, check payment/tracking/thumbnail functions, deploy five updated functions, and verify live privacy/forged-token/shipping denial checks. Email functions deployed and denied forged callers; full local email typecheck unavailable because the managed email package is absent locally.
 - [ ] Verify real checkout, return refunds, payout eligibility and iPhone behavior end-to-end. Blocker: no safe payment/carrier test transaction or iPhone in this sandbox; no real money was moved for testing.
 # Mobile admin
+- [x] Change the existing admin login email and verify auth/profile/role readback; existing user identity and protected admin role preserved.
+- [x] Repair email sending authorization; fresh password reset submitted through mobile login UI and recorded as sent to the new admin mailbox. Inbox arrival requires mailbox access.
 - [x] Grant the existing @admin account a protected admin role and remove client identity shortcuts.
 - [x] Simplify mobile admin with summary, activity, app toggle, and notification activation.
 - [x] Wire signup, contact, support and dispute activity to leased outside-app push and signup email backup; deployed five functions.

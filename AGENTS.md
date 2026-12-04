@@ -21,3 +21,5 @@
 - Admin home defaults to the dashboard; session mode storage is navigation-only, never authorization - why: shopping remains accessible without weakening role checks.
 - Admin role queries are keyed by user identity, never rotating tokens; shopper home renders during checks and expected role denials do not retry - why: background auth refreshes must not unmount feeds or admin pages; server authorization remains authoritative.
 - Username login returns expected credential rejections without session tokens as application results; clients require both tokens and always clear loading - why: rejected passwords must not appear as function crashes or strand the login form.
+- Email worker accepts exact runtime credentials or alternate credentials proven by the service-only Auth admin API, never decoded claims - why: managed scheduling and proxy credentials differ without permitting forged tokens.
+- Admin mailbox maintenance uses verified admin authorization and the Auth admin API, preserving user identity and synchronizing the private profile - why: email changes must not alter roles or modify managed auth tables with SQL.
