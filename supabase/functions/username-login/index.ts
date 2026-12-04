@@ -28,25 +28,34 @@ Deno.serve(async (req) => {
     const svc = createClient(URL_, SERVICE, { auth: { persistSession: false } });
 
     const ip = req.headers.get('cf-connecting-ip') || req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
-    const [{ data: ipOk }, { data: userOk }] = await Promise.all([
+    const [{ data: ipOk, error: ipError }, { data: userOk, error: userError }] = await Promise.all([
       svc.rpc('check_and_record_rate_limit', { _key: `ulogin:ip:${ip}`, _max: 20, _window_seconds: 600 }),
       svc.rpc('check_and_record_rate_limit', { _key: `ulogin:u:${bare}`, _max: 10, _window_seconds: 600 }),
     ]);
+    if (ipError || userError) return json({ error: 'server_error' }, 503);
     if (ipOk === false || userOk === false) return json({ error: 'rate_limited' }, 429);
 
     let email: string | null = null;
     for (const candidate of [`@${bare}`, bare]) {
-      const { data } = await svc.rpc('get_email_by_username', { p_username: candidate });
+      const { data, error } = await svc.rpc('get_email_by_username', { p_username: candidate });
+      if (error) {
+        if (/too many attempts/i.test(error.message)) return json({ error: 'rate_limited' }, 429);
+        return json({ error: 'server_error' }, 503);
+      }
       if (data) { email = data as string; break; }
     }
-    if (!email) return json(FAIL, 401);
+    // Expected sign-in rejection is an application result, not a function crash.
+    // The client must require both session tokens before authenticating.
+    if (!email) return json(FAIL);
 
     const anon = createClient(URL_, ANON, { auth: { persistSession: false, autoRefreshToken: false } });
     const { data, error } = await anon.auth.signInWithPassword({ email, password });
     if (error || !data?.session) {
       const msg = String(error?.message || '');
-      if (/email not confirmed/i.test(msg)) return json({ error: 'email_not_confirmed' }, 401);
-      return json(FAIL, 401);
+      if (/email not confirmed/i.test(msg)) return json({ error: 'email_not_confirmed' });
+      if (error?.status === 429) return json({ error: 'rate_limited' }, 429);
+      if (error?.status && error.status >= 500) return json({ error: 'server_error' }, 503);
+      return json(FAIL);
     }
     return json({
       access_token: data.session.access_token,

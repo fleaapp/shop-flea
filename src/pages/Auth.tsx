@@ -136,28 +136,36 @@ const Auth = () => {
     }
     setIsLoading(true);
     
-    let email = loginIdentifier.trim();
+    const email = loginIdentifier.trim();
+    try {
     
     // Username login runs fully on the server so emails are never exposed.
     if (!email.includes('@') || !email.includes('.')) {
       const { data, error: fnErr } = await supabase.functions.invoke('username-login', {
         body: { username: email, password: loginPassword },
       });
-      const code = (data as any)?.error || (fnErr ? await (fnErr as any)?.context?.json?.().then((j: any) => j?.error).catch(() => 'invalid_credentials') : null);
-      if (code || !(data as any)?.access_token) {
+      let code = data?.error;
+      if (fnErr && !code) {
+        const response = 'context' in fnErr ? fnErr.context : null;
+        if (response instanceof Response) {
+          const failure = await response.json().catch(() => null);
+          code = failure?.error;
+        }
+        code ||= 'server_error';
+      }
+      if (code || !data?.access_token || !data?.refresh_token) {
         if (code === 'rate_limited') toast.error('Too many attempts. Please wait a few minutes and try again');
         else if (code === 'email_not_confirmed') toast.error('Please verify your email before logging in');
+        else if (code === 'server_error') toast.error('Unable to sign in right now. Please try again');
         else toast.error('Incorrect email/username or password');
-        setIsLoading(false);
         return;
       }
       const { error: sessErr } = await supabase.auth.setSession({
-        access_token: (data as any).access_token,
-        refresh_token: (data as any).refresh_token,
+        access_token: data.access_token,
+        refresh_token: data.refresh_token,
       });
       if (sessErr) {
         toast.error('Failed to sign in');
-        setIsLoading(false);
       }
       return;
     }
@@ -172,10 +180,14 @@ const Auth = () => {
       } else {
         toast.error(error.message || 'Failed to sign in');
       }
-      setIsLoading(false);
     } else {
       // Let the useEffect above handle navigation once auth state syncs,
       // to avoid ProtectedRoute redirecting to /about before user is set.
+    }
+    } catch {
+      toast.error('Unable to sign in right now. Please try again');
+    } finally {
+      setIsLoading(false);
     }
   };
 

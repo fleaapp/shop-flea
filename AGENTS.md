@@ -19,3 +19,4 @@
 - Admin status comes from the verified role endpoint and protected user_roles, never username/email shortcuts - why: editable identities must not grant administrative access.
 - Admin activity is a private outbox with event-scoped server-issued wake capabilities, leased delivery, and stable notification/email keys - why: capture direct writes without exposing credentials or relying on notification push triggers; lock-screen content omits user message bodies.
 - Admin home defaults to the dashboard; session mode storage is navigation-only, never authorization - why: shopping remains accessible without weakening role checks.
+- Username login returns expected credential rejections without session tokens as application results; clients require both tokens and always clear loading - why: rejected passwords must not appear as function crashes or strand the login form.
