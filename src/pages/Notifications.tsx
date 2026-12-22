@@ -181,7 +181,7 @@ const Notifications = () => {
     }
 
     
-    const adminPath = adminNotificationPath(notification.type);
+    const adminPath = adminNotificationPath(notification.type, notification.related_user_id);
     if (adminPath) { navigate(adminPath); return; }
 
     // Shipping reminders → navigate to sales page

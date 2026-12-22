@@ -1,7 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { z } from 'npm:zod@3';
-import { ADMIN_RECIPIENT_ID, ADMIN_BACKUP_EMAIL } from '../_shared/adminAlerts.ts';
+import { ADMIN_RECIPIENT_ID, ADMIN_BACKUP_EMAIL, adminSignupIdentity } from '../_shared/adminAlerts.ts';
 import { sendTransactionalEmail } from '../_shared/sendTransactionalEmail.ts';
 
 const Wake = z.object({ eventId: z.string().uuid(), wakeToken: z.string().uuid() }).strict();
@@ -31,12 +31,21 @@ Deno.serve(async (req) => {
     if (error) throw error;
   };
   try {
-    const { error } = await db.from('notifications').insert({ id: event.id, user_id: ADMIN_RECIPIENT_ID, type: `admin_${event.kind}`, title: event.title, message: event.message, is_read: false, delivery_key: `admin:${event.event_key}` });
+    let signup: ReturnType<typeof adminSignupIdentity> | undefined;
+    if (event.kind === 'signup') {
+      const { data: profile, error: profileError } = await db.from('profiles').select('username').eq('user_id', event.source_id).maybeSingle();
+      if (profileError) throw profileError;
+      signup = adminSignupIdentity(profile?.username, event.source_id);
+      event.message = signup.message;
+      event.path = signup.path;
+      await update({ message: event.message, path: event.path });
+    }
+    const { error } = await db.from('notifications').insert({ id: event.id, user_id: ADMIN_RECIPIENT_ID, type: `admin_${event.kind}`, title: event.title, message: event.message, related_user_id: signup ? event.source_id : null, is_read: false, delivery_key: `admin:${event.event_key}` });
     if (error && error.code !== '23505') throw error;
     if (!event.push_sent_at) {
       const response = await fetch(`${url}/functions/v1/send-push-notification`, {
         method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
-        body: JSON.stringify({ user_id: ADMIN_RECIPIENT_ID, notification: { type: `admin_${event.kind}`, title: event.title, message: event.kind === 'signup' ? 'A new account has joined Flea.' : event.message, path: event.path } }),
+        body: JSON.stringify({ user_id: ADMIN_RECIPIENT_ID, notification: { type: `admin_${event.kind}`, title: event.title, message: event.message, path: event.path } }),
       });
       const result = await response.json().catch(() => null);
       if (!response.ok || !result || (result.total > 0 && result.sent === 0)) throw new Error('Push delivery unavailable');
@@ -44,7 +53,7 @@ Deno.serve(async (req) => {
       await update({ push_sent_at: new Date().toISOString() });
     }
     if (event.kind === 'signup' && !event.email_sent_at) {
-      const sent = await sendTransactionalEmail({ supabaseUrl: url, serviceKey: key, templateName: 'admin-signup', recipientEmail: ADMIN_BACKUP_EMAIL, idempotencyKey: `admin-signup:${event.id}`, templateData: { username: event.message.replace(/ joined Flea\.$/, '') } });
+      const sent = await sendTransactionalEmail({ supabaseUrl: url, serviceKey: key, templateName: 'admin-signup', recipientEmail: ADMIN_BACKUP_EMAIL, idempotencyKey: `admin-signup:${event.id}`, templateData: { username: signup?.username, profilePath: event.path } });
       if (!sent.ok) throw new Error('Email delivery unavailable');
       await update({ email_sent_at: new Date().toISOString() });
     }

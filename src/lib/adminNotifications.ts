@@ -1,11 +1,14 @@
-export function adminNotificationPath(type: string): string | null {
+export function adminNotificationPath(type: string, userId?: string | null): string | null {
   switch (type) {
-    case 'admin_signup': return '/admin/users';
+    case 'admin_signup': return userId ? `/seller/${userId}` : '/admin/users';
     case 'admin_contact': return '/admin?section=contact';
     case 'admin_support': return '/admin?section=support';
     case 'admin_dispute': return '/admin/refunds';
     default: return null;
   }
+}
+export function isAdminPushPath(path: unknown): path is string {
+  return typeof path === 'string' && (/^\/admin(?:\/|\?|$)/.test(path) || /^\/seller\/[0-9a-f-]{36}$/i.test(path));
 }
 let audio: AudioContext | undefined;
 export function enableAdminChime() {

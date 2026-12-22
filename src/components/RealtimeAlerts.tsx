@@ -67,6 +67,7 @@ const RealtimeAlerts = () => {
             type: string;
             title: string;
             message: string | null;
+            related_user_id?: string | null;
           };
 
           // Dedupe: some flows insert a notification twice (edge fn + trigger)
@@ -88,7 +89,7 @@ const RealtimeAlerts = () => {
           const isNativeIOS =
             Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'ios';
 
-          const adminPath = adminNotificationPath(notification.type);
+          const adminPath = adminNotificationPath(notification.type, notification.related_user_id);
           if (adminPath && !isNativeIOS) playAdminChime();
           if (!isNativeIOS || adminPath) {
             const emoji = getNotificationEmoji(notification.type);

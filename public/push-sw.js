@@ -42,7 +42,8 @@ self.addEventListener('notificationclick', (event) => {
   if (data.related_listing_id) params.set('listing', String(data.related_listing_id));
   if (data.related_thread_id) params.set('thread', String(data.related_thread_id));
 
-  const url = typeof data.path === 'string' && data.path.startsWith('/admin') ? data.path : params.toString() ? `/notifications?${params.toString()}` : '/notifications';
+  const safePath = typeof data.path === 'string' && (/^\/admin(?:\/|\?|$)/.test(data.path) || /^\/seller\/[0-9a-f-]{36}$/i.test(data.path));
+  const url = safePath ? data.path : params.toString() ? `/notifications?${params.toString()}` : '/notifications';
 
   event.waitUntil(
     clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {

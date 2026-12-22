@@ -27,3 +27,7 @@
 - [x] Wire signup, contact, support and dispute activity to leased outside-app push and signup email backup; deployed five functions.
 - [x] Verify @admin login landing, app toggle, signup activity and support readback at mobile/desktop widths; ordinary user denied admin; 10 live permission/routing tests passed.
 - [ ] Confirm physical iPhone lock-screen delivery and signup email arrival. Blocker: no physical device or mailbox access; signup email is queued, not confirmed delivered.
+
+# Admin notification identity
+- [x] Wait for chosen signup usernames, repair existing activity, and link in-app, push and email alerts to profiles.
+- [x] Six regression tests passed; actual dashboard and mobile Alerts navigation opened the linked profile. Physical push and email arrival remain covered by the existing device/mailbox blocker.
