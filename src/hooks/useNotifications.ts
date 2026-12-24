@@ -40,6 +40,7 @@ export type NotificationType =
   | 'offer_cancelled'
   | 'offer_expiring'
   | 'saved_search_match'
+  | 'seller_inactivity_reminder'
   | 'payment_action_required';
 
 
@@ -432,6 +433,8 @@ const notificationMessage = (type: string, username?: string, listingTitle?: str
       return rawMessage || '⚠️ Your sale was auto-refunded.';
     case 'payment_action_required':
       return rawMessage || '⚠️ Your payment account needs attention. Tap to fix.';
+    case 'seller_inactivity_reminder':
+      return rawMessage || '🕰️ Open Flea to keep your listings available for buyers.';
     case 'offer_received':
       return rawMessage || (displayUsername
         ? `💰 ${displayUsername} made you an offer. You have 24 hours to reply.`
@@ -472,6 +475,7 @@ export const getNotificationMessage = (type: string, username?: string, listingT
 
 export const getNotificationEmoji = (type: string): string => {
   switch (type) {
+    case 'seller_inactivity_reminder': return '🕰️';
     case 'admin_signup': return '👋';
     case 'admin_contact': return '📥';
     case 'admin_support': return '💬';

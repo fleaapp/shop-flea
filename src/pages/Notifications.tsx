@@ -184,6 +184,11 @@ const Notifications = () => {
     const adminPath = adminNotificationPath(notification.type, notification.related_user_id);
     if (adminPath) { navigate(adminPath); return; }
 
+    if (notification.type === 'seller_inactivity_reminder') {
+      navigate('/profile');
+      return;
+    }
+
     // Shipping reminders → navigate to sales page
     if (notification.type === 'shipping_reminder_3d' || notification.type === 'shipping_reminder_6d') {
       if (notification.related_listing_id) {

@@ -33,3 +33,7 @@
 - [x] Clarify seller ID alerts and add matching email delivery; five delivery/rate-limit/retry tests passed, build OK, webhook and email sender deployed. No notices resent to existing sellers; physical push and mailbox arrival not tested.
 - [x] Wait for chosen signup usernames, repair existing activity, and link in-app, push and email alerts to profiles.
 - [x] Six regression tests passed; actual dashboard and mobile Alerts navigation opened the linked profile. Physical push and email arrival remain covered by the existing device/mailbox blocker.
+
+# Seller inactivity deadline reminders
+- [x] Add one operational notification and email per seller inactivity cycle, due at day 28; cancel on return, no live listings, or unavailable account.
+- [x] Deploy single-event delivery and hourly deadline capture; nine timing/retry tests passed, managed callback returned 200, forged callers denied, private grants checked, and sample Alerts link opened own profile. Build OK and review clean. No sellers were in the reminder window during verification, so actual phone/email arrival remains untested.

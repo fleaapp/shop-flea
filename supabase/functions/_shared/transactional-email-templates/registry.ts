@@ -11,6 +11,7 @@ import { template as sellerRefundIssued } from './seller-refund-issued.tsx'
 import { template as sellerPayoutAvailable } from './seller-payout-available.tsx'
 import { template as adminSignup } from './admin-signup.tsx'
 import { template as sellerIdVerification } from './seller-id-verification.tsx'
+import { template as sellerInactivityReminder } from './seller-inactivity-reminder.tsx'
 import { template as welcome } from './welcome.tsx'
 
 export const TEMPLATES: Record<string, TemplateEntry> = {
@@ -26,4 +27,5 @@ export const TEMPLATES: Record<string, TemplateEntry> = {
   'welcome': welcome,
   'admin-signup': adminSignup,
   'seller-id-verification': sellerIdVerification,
+  'seller-inactivity-reminder': sellerInactivityReminder,
 }

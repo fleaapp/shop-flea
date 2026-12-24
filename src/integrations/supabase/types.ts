@@ -1769,6 +1769,64 @@ export type Database = {
         }
         Relationships: []
       }
+      seller_inactivity_reminders: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          email_sent_at: string | null
+          id: string
+          inactive_at: string
+          last_sign_in_at: string
+          lease_id: string | null
+          lease_until: string | null
+          notification_sent_at: string | null
+          push_sent_at: string | null
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          email_sent_at?: string | null
+          id?: string
+          inactive_at: string
+          last_sign_in_at: string
+          lease_id?: string | null
+          lease_until?: string | null
+          notification_sent_at?: string | null
+          push_sent_at?: string | null
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          email_sent_at?: string | null
+          id?: string
+          inactive_at?: string
+          last_sign_in_at?: string
+          lease_id?: string | null
+          lease_until?: string | null
+          notification_sent_at?: string | null
+          push_sent_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_inactivity_reminders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "seller_inactivity_reminders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "seller_profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       shipping_validation: {
         Row: {
           carrier_name: string
@@ -2528,6 +2586,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      capture_seller_inactivity_reminders: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       check_and_record_rate_limit: {
         Args: { _key: string; _max: number; _window_seconds: number }
         Returns: boolean
@@ -2562,6 +2624,28 @@ export type Database = {
       claim_checkout: {
         Args: { p_action: string; p_reference: string }
         Returns: boolean
+      }
+      claim_seller_inactivity_reminder: {
+        Args: { p_event: string; p_lease: string }
+        Returns: {
+          completed_at: string | null
+          created_at: string
+          email_sent_at: string | null
+          id: string
+          inactive_at: string
+          last_sign_in_at: string
+          lease_id: string | null
+          lease_until: string | null
+          notification_sent_at: string | null
+          push_sent_at: string | null
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "seller_inactivity_reminders"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       claim_webhook: {
         Args: { p_event_id: string; p_lease_id: string }
