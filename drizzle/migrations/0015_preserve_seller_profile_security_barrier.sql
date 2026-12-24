@@ -1,0 +1,1 @@
+ALTER VIEW public.seller_profiles SET (security_barrier = true);
