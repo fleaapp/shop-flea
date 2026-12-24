@@ -8,6 +8,8 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { logEdgeError } from "../_shared/logError.ts";
+import { getUserEmail, sendTransactionalEmail } from "../_shared/sendTransactionalEmail.ts";
+import { sellerVerificationAlert, deliverSellerVerificationAlert } from "../_shared/sellerVerificationAlert.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -471,18 +473,30 @@ serve(async (req) => {
                 );
               }
             } else if (!fullyVerified && acct.requirements?.disabled_reason) {
-              if (!(await wasNotifiedRecently(profile.user_id, "payment_action_required", 24))) {
-                await notify(event.id,
-                  profile.user_id,
-                  "payment_action_required",
-                  "Seller account needs attention.",
-                  "⚠️ Your payouts are paused. Open your seller dashboard to complete verification.",
-                );
-              }
+              const alert = sellerVerificationAlert(acct);
+              const deliveryKey = `${event.id}:${profile.user_id}:payment_action_required:`;
+              const { data: recent, error: recentError } = await serviceClient.from('notifications')
+                .select('delivery_key').eq('user_id', profile.user_id).eq('type', 'payment_action_required')
+                .gte('created_at', new Date(Date.now() - 24 * 3600 * 1000).toISOString());
+              if (recentError) throw recentError;
+              await deliverSellerVerificationAlert({
+                recentDeliveryKeys: (recent ?? []).map(row => row.delivery_key), deliveryKey, needsId: alert.needsId,
+                notify: () => notify(event.id, profile.user_id, 'payment_action_required', alert.title, alert.message),
+                email: async () => {
+                  const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+                  const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+                  const recipientEmail = await getUserEmail(supabaseUrl, serviceKey, profile.user_id);
+                  if (!recipientEmail) throw new Error('Seller verification email recipient unavailable');
+                  const result = await sendTransactionalEmail({ supabaseUrl, serviceKey, recipientEmail,
+                    templateName: 'seller-id-verification', idempotencyKey: `${event.id}:${profile.user_id}:seller-id-verification` });
+                  if (!result.ok) throw new Error('Seller verification email could not be queued');
+                },
+              });
             }
           }
         } catch (e) {
           console.error("[stripe-webhook] account.updated handler failed", e);
+          throw e;
         }
         await logEvent(event, {});
         break;

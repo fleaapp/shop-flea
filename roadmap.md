@@ -29,5 +29,6 @@
 - [ ] Confirm physical iPhone lock-screen delivery and signup email arrival. Blocker: no physical device or mailbox access; signup email is queued, not confirmed delivered.
 
 # Admin notification identity
+- [x] Clarify seller ID alerts and add matching email delivery; five delivery/rate-limit/retry tests passed, build OK, webhook and email sender deployed. No notices resent to existing sellers; physical push and mailbox arrival not tested.
 - [x] Wait for chosen signup usernames, repair existing activity, and link in-app, push and email alerts to profiles.
 - [x] Six regression tests passed; actual dashboard and mobile Alerts navigation opened the linked profile. Physical push and email arrival remain covered by the existing device/mailbox blocker.
