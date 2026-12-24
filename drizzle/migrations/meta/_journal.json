@@ -99,6 +99,13 @@
       "when": 1797938381638,
       "tag": "0013_admin_signup_chosen_username",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1798114132943,
+      "tag": "0014_seller_inactivity_30_days",
+      "breakpoints": true
     }
   ]
 }

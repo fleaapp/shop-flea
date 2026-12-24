@@ -1,4 +1,5 @@
 # Launch safeguards
+- [x] Apply 30-day seller inactivity to eligibility, feed and public markers; three boundary tests and live marker test passed, 39 seller markers matched, and a reactivated seller profile passed browser check. Build OK; real checkout not exercised.
 
 - [x] Apply scanner fixes for admin authentication, safe CSV exports, private logging and caller-bound notification/error endpoints; nine functions deployed, 13 regression checks passed, signed-in admin export and three seller profiles verified. Public seller permissions unchanged. Signup provider lookup retains necessary minimal disclosure and existing limits; device check now limits requests and omits financial details. Physical push/account-switch and real signup/email delivery remain unverified.
 

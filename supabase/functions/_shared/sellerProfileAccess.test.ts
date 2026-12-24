@@ -33,13 +33,13 @@ test('signed-in installed clients can read the same public sellers', async () =>
   expect(signedInProfiles.map(p => p.user_id).sort()).toEqual(publicProfiles.map(p => p.user_id).sort());
 });
 
-test('current clients retain coarse 10-day seller availability markers', async () => {
+test('current clients retain coarse 30-day seller availability markers', async () => {
   const profiles = await readProfiles('seller_profiles');
   expect(profiles.length).toBeGreaterThan(0);
   const now = Date.now();
   for (const profile of profiles) {
     if (!profile.last_sign_in_at) continue;
     const age = now - new Date(profile.last_sign_in_at).getTime();
-    expect(Math.abs(age) < 60_000 || Math.abs(age - 11 * 86_400_000) < 60_000).toBe(true);
+    expect(Math.abs(age) < 60_000 || Math.abs(age - 31 * 86_400_000) < 60_000).toBe(true);
   }
 });

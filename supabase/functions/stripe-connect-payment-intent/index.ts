@@ -160,7 +160,7 @@ serve(async (req) => {
     if (sellerId === user.id) {
       return jsonError(400, "own_item", "You can't purchase your own items.");
     }
-    // Seller must be available (not blocked, paused or inactive 10+ days) -
+    // Seller must be available (not blocked, paused or inactive for more than 30 days) -
     // the same rule the home feed, cart and offers use. Apple reviewers are
     // exempt so the review demo seller always works.
     {
